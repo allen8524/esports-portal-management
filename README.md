@@ -161,7 +161,7 @@ storage/
 1. 저장소 클론
 2. 의존성 설치
    - `composer install`
-   - `npm install`
+   - `npm ci`
 3. 환경 파일 준비
    - `.env` 생성(`.env.example` 복사)
    - DB 접속 정보 설정
@@ -171,8 +171,10 @@ storage/
    - `php artisan migrate`
 6. 스토리지 심볼릭 링크 생성(업로드 이미지 표시 필요 시)
    - `php artisan storage:link`
-7. 프론트 에셋 개발 서버 실행(선택)
-   - `npm run dev`
+7. 프론트 에셋 빌드 또는 개발 서버 실행
+   - 배포용: `npm run build`
+   - 개발용: `npm run dev`
+   - 포털의 기존 화면은 `public/css`와 `public/js`를 그대로 사용합니다.
 8. Laravel 서버 실행
    - `php artisan serve`
 
@@ -181,13 +183,17 @@ storage/
 - 필요 시 개별 시더를 직접 실행하는 방식이 안전합니다.
   - 예: `php artisan db:seed --class=PatchNoteSeeder`
 
+## 검증
+
+`composer test`로 기본 화면과 계정 등록·로그아웃·관리자 권한을 검증합니다. 테스트 DB는 메모리 SQLite이므로 PHP의 `pdo_sqlite` 확장이 필요합니다.
+
 ## 트러블슈팅 또는 학습 포인트
 - 순위 데이터는 `finished` 경기만 집계해야 신뢰도 있는 결과를 유지할 수 있습니다.
 - 홈/원정 데이터 구조가 다르기 때문에 순위표 집계 전 `union all` 정규화 단계가 필요합니다.
 - 관리자 라우트는 반드시 미들웨어로 보호해야 하며, 컨트롤러 쓰기 액션도 별도로 보호하는 것이 안전합니다.
 - slug 라우팅은 중복/누락 시 상세 페이지 연결 문제가 발생할 수 있어 저장 시 유니크 보정 로직이 필요합니다.
 - 업로드 파일을 웹에서 노출하려면 `storage:link`와 저장 경로(`public` 디스크) 관리가 중요합니다.
-- 코드상 `accounts` 인증 모델에서 `is_admin` 값을 사용하므로, 실제 DB 스키마에서도 해당 컬럼 정합성을 확인해야 합니다.
+- 마이그레이션에서 `accounts.is_admin`을 생성합니다. 새 가입 계정은 일반 회원이며, 기존 관리자 권한은 유지됩니다.
 
 ## 향후 개선점
 - 경기 목록/순위 화면의 검색·필터 조건 확장
@@ -195,5 +201,4 @@ storage/
 - 순위 집계 캐시 키/만료 정책 정리 및 무효화 전략 보강
 - 관리자 권한 등급(예: 읽기 전용, 편집 가능) 분리
 - FormRequest 기반 입력값 검증 범위 확대
-- 테스트 코드(Pest/Laravel) 보강
 - 로컬/배포 환경 설정 절차 문서화
